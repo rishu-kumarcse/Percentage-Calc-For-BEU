@@ -461,7 +461,6 @@
 
         <button id="submitBtn" type="submit">Show Percentage</button>
       </form>
-      <div id="metaBar" class="meta-bar">Loading spreadsheet status...</div>
     </div>
 
     <div id="overallPanel" class="card hidden">
@@ -546,7 +545,6 @@
     const branchSelect = document.getElementById('branchSelect');
     const searchInput = document.getElementById('searchInput');
     const fullOnlyToggle = document.getElementById('fullOnlyToggle');
-    const metaBar = document.getElementById('metaBar');
     const errorBox = document.getElementById('errorBox');
     const resultBox = document.getElementById('resultBox');
 
@@ -573,17 +571,11 @@
       try {
         const res = await fetch('/api/meta');
         const data = await res.json();
-        if (data.ok && data.recordCount > 0) {
-          const sems = data.availableSemesters.map(ordinal).join(', ');
-          metaBar.textContent = `Loaded ${data.recordCount} student record(s) | Available: ${sems} | Source: ${data.files.join(', ')}`;
-          if (data.availableSemesters.length === 1) {
-            semSelect.value = String(data.availableSemesters[0]);
-          }
-        } else {
-          metaBar.textContent = 'No spreadsheet records loaded yet. Place your .xlsx or .csv file inside the data/ folder.';
+        if (data.ok && data.availableSemesters && data.availableSemesters.length === 1) {
+          semSelect.value = String(data.availableSemesters[0]);
         }
       } catch {
-        metaBar.textContent = 'Could not reach backend server.';
+        // Silent — keep form usable without status bar
       }
     }
 
