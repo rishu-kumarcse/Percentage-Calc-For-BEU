@@ -711,11 +711,15 @@ app.get('/api/meta', (_req, res) => {
   const db = loadAllSpreadsheets();
   res.json({
     ok: true,
-    files: db.files,
     availableSemesters: db.semesters,
-    recordCount: db.records.length,
   });
 });
+
+function sanitizeRecord(rec) {
+  if (!rec) return rec;
+  const { sourceFile: _omit, ...rest } = rec;
+  return rest;
+}
 
 app.get('/api/result', (req, res) => {
   const regNo = String(req.query.regNo || '').trim().replace(/[^0-9A-Za-z]/g, '');
@@ -732,7 +736,7 @@ app.get('/api/result', (req, res) => {
   if (db.records.length === 0) {
     return res.status(404).json({
       ok: false,
-      error: 'No Excel/CSV result files found in the backend data/ folder.',
+      error: 'Results are currently unavailable. Please try again later.',
     });
   }
 
@@ -819,7 +823,7 @@ app.get('/api/result', (req, res) => {
       branchRank,
       cgpaRank,
       universityRank,
-      semesters: matches,
+      semesters: matches.map(sanitizeRecord),
     });
   }
 
@@ -849,7 +853,7 @@ app.get('/api/result', (req, res) => {
     ok: true,
     mode: 'single',
     record: {
-      ...record,
+      ...sanitizeRecord(record),
       branchRank,
       cgpaRank,
     },
