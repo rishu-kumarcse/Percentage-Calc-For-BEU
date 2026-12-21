@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEU Percentage Calculator</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --err: #dc2626;
+      --err-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #334155;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.55);
+      color: #1e3a8a;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .overall-form-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      .overall-form-grid { grid-template-columns: 1fr; }
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .toolbar input[type="search"] {
+      max-width: 260px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+    }
+
+    .toolbar select {
+      max-width: 290px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin: 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--primary);
+    }
+
+    tr.clickable-row {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tr.clickable-row:hover {
+      background: var(--primary-soft);
+    }
+
+    .badge.warn {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .callout {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      margin-bottom: 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    button {
+      padding: 10.5px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    button:hover { background: var(--primary-hover); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .meta-bar {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .error {
+      background: var(--err-soft);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .pct-hero {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .pct-hero .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.88;
+      font-weight: 600;
+    }
+
+    .pct-hero .value {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    .pct-hero .stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pct-hero .stat-block {
+      text-align: right;
+      font-size: 0.9rem;
+    }
+
+    .pct-hero .stat-block strong {
+      display: block;
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .rank-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: center;
+    }
+
+    .rank-pill .rank-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .rank-pill .rank-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .rank-pill .rank-sub {
+      font-size: 0.72rem;
+      opacity: 0.88;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+    }
+
+    .info-grid span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid #a7f3d0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .badge.fail {
+      background: var(--err-soft);
+      color: var(--err);
+      border-color: #fecaca;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    td.num, th.num { text-align: right; }
+    td.center, th.center { text-align: center; }
+
+    tfoot td {
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border-bottom: none;
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>BEU Marks Percentage Lookup</h1>
+      <p>Check semester-wise results or overall percentage till 6th semester from the backend Excel sheets.</p>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Lookup mode">
+      <button id="tabSemester" class="tab-btn active" type="button" role="tab" aria-selected="true">
+        Semester Lookup
+      </button>
+      <button id="tabOverall" class="tab-btn" type="button" role="tab" aria-selected="false">
+        Overall Till 6th Sem
+      </button>
+    </div>
+
+    <div id="semesterPanel" class="card">
+      <form id="lookup-form" class="form-grid">
+        <div>
+          <label for="regNo">Registration Number</label>
+          <input
+            id="regNo"
+            name="regNo"
+            type="text"
+            placeholder="e.g., 23152146009"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="sem">Semester</label>
+          <select id="sem" name="sem" required>
+            <option value="6" selected>6th Semester</option>
+            <option value="1">1st Semester</option>
+            <option value="2">2nd Semester</option>
+            <option value="3">3rd Semester</option>
+            <option value="4">4th Semester</option>
+            <option value="5">5th Semester</option>
+            <option value="7">7th Semester</option>
+            <option value="8">8th Semester</option>
+            <option value="all">All Available Semesters (Till 6th)</option>
+          </select>
+        </div>
+
+        <button id="submitBtn" type="submit">Show Percentage</button>
+      </form>
+      <div id="metaBar" class="meta-bar">Loading spreadsheet status...</div>
+    </div>
+
+    <div id="overallPanel" class="card hidden">
+      <div class="section-title">Overall Percentage (Till 6th Semester)</div>
+      <p class="section-sub">
+        Combines actual marks obtained across all available semesters (Sem I–VI, total 4450 marks for regular CSE Cyber Security students) using weighted calculation: (Sum Obtained &divide; Sum Maximum) &times; 100.
+      </p>
+      <form id="overall-form" class="overall-form-grid">
+        <div>
+          <label for="overallRegNo">Registration Number</label>
+          <input
+            id="overallRegNo"
+            name="overallRegNo"
+            type="text"
+            placeholder="e.g., 23152146009"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button id="overallSubmitBtn" type="submit">Check Overall %</button>
+      </form>
+    </div>
+
+    <div id="errorBox" class="error hidden" role="alert"></div>
+    <div id="resultBox" class="card hidden"></div>
+
+    <div id="leaderboardCard" class="card hidden">
+      <div class="section-title">Overall Class Ranking (Till 6th Sem)</div>
+      <p id="leaderboardMeta" class="section-sub">Loading overall summary...</p>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="branchSelect" aria-label="Filter by branch"></select>
+          <input id="searchInput" type="search" placeholder="Search name or reg no..." autocomplete="off" />
+        </div>
+        <label class="check-label">
+          <input id="fullOnlyToggle" type="checkbox" />
+          Complete 6/6 sems only
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">% Rank</th>
+              <th>Reg No.</th>
+              <th>Student Name</th>
+              <th class="num">Obtained</th>
+              <th class="num">Max</th>
+              <th class="num">Overall %</th>
+              <th class="num">CGPA</th>
+              <th class="center">CGPA Rank</th>
+              <th class="center">Univ Rank</th>
+              <th class="center">Sems</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="note">
+      Percentage Formula: (Total Marks Obtained &divide; Total Maximum Marks) &times; 100.
+      Calculated from the backend Excel/CSV sheet; not an official university certificate.
+    </p>
+  </div>
+
+  <script>
+    const form = document.getElementById('lookup-form');
+    const overallForm = document.getElementById('overall-form');
+    const regNoInput = document.getElementById('regNo');
+    const overallRegNoInput = document.getElementById('overallRegNo');
+    const semSelect = document.getElementById('sem');
+    const submitBtn = document.getElementById('submitBtn');
+    const overallSubmitBtn = document.getElementById('overallSubmitBtn');
+    const tabSemester = document.getElementById('tabSemester');
+    const tabOverall = document.getElementById('tabOverall');
+    const semesterPanel = document.getElementById('semesterPanel');
+    const overallPanel = document.getElementById('overallPanel');
+    const leaderboardCard = document.getElementById('leaderboardCard');
+    const leaderboardMeta = document.getElementById('leaderboardMeta');
+    const leaderboardBody = document.getElementById('leaderboardBody');
+    const branchSelect = document.getElementById('branchSelect');
+    const searchInput = document.getElementById('searchInput');
+    const fullOnlyToggle = document.getElementById('fullOnlyToggle');
+    const metaBar = document.getElementById('metaBar');
+    const errorBox = document.getElementById('errorBox');
+    const resultBox = document.getElementById('resultBox');
+
+    let summaryData = null;
+    let summaryLoadedForBranch = null;
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[c]));
+    }
+
+    function ordinal(n) {
+      const s = ['th', 'st', 'nd', 'rd'];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    async function loadMeta() {
+      try {
+        const res = await fetch('/api/meta');
+        const data = await res.json();
+        if (data.ok && data.recordCount > 0) {
+          const sems = data.availableSemesters.map(ordinal).join(', ');
+          metaBar.textContent = `Loaded ${data.recordCount} student record(s) | Available: ${sems} | Source: ${data.files.join(', ')}`;
+          if (data.availableSemesters.length === 1) {
+            semSelect.value = String(data.availableSemesters[0]);
+          }
+        } else {
+          metaBar.textContent = 'No spreadsheet records loaded yet. Place your .xlsx or .csv file inside the data/ folder.';
+        }
+      } catch {
+        metaBar.textContent = 'Could not reach backend server.';
+      }
+    }
+
+    function renderRankPill(rankObj, label) {
+      if (!rankObj) return '';
+      const tieTag = rankObj.tied ? ' (tied)' : '';
+      return `
+        <div class="rank-pill">
+          <div class="rank-label">${esc(label)}</div>
+          <div class="rank-val">#${esc(rankObj.rank)}</div>
+          <div class="rank-sub">of ${esc(rankObj.totalInBranch)}${tieTag}</div>
+        </div>
+      `;
+    }
+
+    function renderUnivRankPill(u) {
+      if (!u || !u.cgpaRank) return '';
+      const totalPart = u.totalStudents ? `of ${esc(u.totalStudents)}` : 'BEU';
+      return `
+        <div class="rank-pill">
+          <div class="rank-label">Univ Rank</div>
+          <div class="rank-val">#${esc(u.cgpaRank)}</div>
+          <div class="rank-sub">${totalPart}</div>
+        </div>
+      `;
+    }
+
+    function renderUnivRankInfo(u) {
+      if (!u) return '';
+      const tot = u.totalStudents ? ` / ${esc(u.totalStudents)}` : '';
+      return [
+        u.cgpaRank !== null && u.cgpaRank !== undefined ? `<div><span>Univ Rank (CGPA)</span><strong>#${esc(u.cgpaRank)}${tot}</strong></div>` : '',
+        u.sgpaRank !== null && u.sgpaRank !== undefined ? `<div><span>Univ Rank (SGPA)</span><strong>#${esc(u.sgpaRank)}${tot}</strong></div>` : '',
+        u.eseRank !== null && u.eseRank !== undefined ? `<div><span>Univ Rank (ESE)</span><strong>#${esc(u.eseRank)}${tot}</strong></div>` : '',
+        u.collegeRank !== null && u.collegeRank !== undefined ? `<div><span>College Rank (BEU)</span><strong>#${esc(u.collegeRank)}</strong></div>` : '',
+      ].filter(Boolean).join('');
+    }
+
+    function renderSingle(rec) {
+      const pctRankInfo = rec.branchRank
+        ? `<div><span>Rank (Percentage)</span><strong>#${esc(rec.branchRank.rank)} / ${esc(rec.branchRank.totalInBranch)}${rec.branchRank.tied ? ' (tied)' : ''}</strong></div>`
+        : '';
+      const cgpaRankInfo = rec.cgpaRank
+        ? `<div><span>Rank (CGPA)</span><strong>#${esc(rec.cgpaRank.rank)} / ${esc(rec.cgpaRank.totalInBranch)}${rec.cgpaRank.tied ? ' (tied)' : ''}</strong></div>`
+        : '';
+      const topPctInfo = rec.branchRank
+        ? `<div><span>Topper % (Branch)</span><strong>${rec.branchRank.topPercentage.toFixed(2)}%</strong></div>`
+        : '';
+      const topCgpaInfo = rec.cgpaRank
+        ? `<div><span>Topper CGPA (Branch)</span><strong>${rec.cgpaRank.topValue.toFixed(2)}</strong></div>`
+        : '';
+
+      const infoRows = [
+        rec.studentName ? `<div><span>Student Name</span><strong>${esc(rec.studentName)}</strong></div>` : '',
+        `<div><span>Registration No.</span><strong>${esc(rec.registrationNumber)}</strong></div>`,
+        `<div><span>Semester</span><strong>${esc(ordinal(rec.semester))} Semester</strong></div>`,
+        pctRankInfo,
+        cgpaRankInfo,
+        renderUnivRankInfo(rec.universityRank),
+        topPctInfo,
+        topCgpaInfo,
+        rec.courseName ? `<div><span>Branch / Course</span>${esc(rec.courseName)}</div>` : '',
+        rec.collegeName ? `<div><span>College</span>${esc(rec.collegeName)}</div>` : '',
+        rec.sgpa !== null ? `<div><span>SGPA (Reference)</span><strong>${esc(rec.sgpa)}</strong></div>` : '',
+        rec.cgpa !== null ? `<div><span>CGPA (Reference)</span><strong>${esc(rec.cgpa)}</strong></div>` : '',
+        rec.remarks ? `<div><span>Remarks</span><span class="badge ${/fail/i.test(rec.remarks) ? 'fail' : ''}">${esc(rec.remarks)}</span></div>` : '',
+      ].filter(Boolean).join('');
+
+      let subjectTable = '';
+      if (rec.subjects && rec.subjects.length > 0) {
+        const rowsHtml = rec.subjects.map((s) => `
+          <tr>
+            <td><code>${esc(s.code)}</code></td>
+            <td>${esc(s.name)}</td>
+            <td class="center">${esc(s.type)}</td>
+            <td class="num">${s.ese ?? '—'}</td>
+            <td class="num">${s.ia ?? '—'}</td>
+            <td class="num"><strong>${esc(s.obtained)}</strong></td>
+            <td class="num">${esc(s.maximum)}</td>
+            <td class="center">${esc(s.grade || '—')}</td>
+            <td class="num">${s.credit ?? '—'}</td>
+          </tr>
+        `).join('');
+
+        subjectTable = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Subject</th>
+                  <th class="center">Type</th>
+                  <th class="num">ESE</th>
+                  <th class="num">IA</th>
+                  <th class="num">Obtained</th>
+                  <th class="num">Max</th>
+                  <th class="center">Grade</th>
+                  <th class="num">Cr</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5">Total Marks</td>
+                  <td class="num">${esc(rec.totalObtained)}</td>
+                  <td class="num">${esc(rec.totalMaximum)}</td>
+                  <td colspan="2" class="center">${rec.percentage.toFixed(2)}%</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+      }
+
+      const marksText =
+        rec.totalObtained !== null && rec.totalMaximum !== null
+          ? `<div class="stat-block"><strong>${esc(rec.totalObtained)} / ${esc(rec.totalMaximum)}</strong>Total Marks</div>`
+          : `<div class="stat-block"><strong>${rec.percentage.toFixed(2)}%</strong>From Spreadsheet</div>`;
+
+      resultBox.innerHTML = `
+        <div class="pct-hero">
+          <div>
+            <div class="label">${esc(ordinal(rec.semester))} Semester Percentage</div>
+            <div class="value">${rec.percentage.toFixed(2)}%</div>
+          </div>
+          <div class="stats">
+            ${marksText}
+            ${renderRankPill(rec.branchRank, '% Rank')}
+            ${renderRankPill(rec.cgpaRank, 'CGPA Rank')}
+            ${renderUnivRankPill(rec.universityRank)}
+          </div>
+        </div>
+        <div class="info-grid">${infoRows}</div>
+        ${subjectTable}
+      `;
+    }
+
+    function renderAll(data) {
+      const sems = Array.isArray(data.semesters) ? data.semesters : [];
+      const included = Array.isArray(data.includedSemesters) && data.includedSemesters.length > 0
+        ? data.includedSemesters
+        : sems.map((s) => s.semester);
+      const isComplete = Boolean(data.isCompleteTill6th);
+      const rowsHtml = sems.map((s) => {
+        const rem = s.remarks ? `<span class="badge ${/fail/i.test(s.remarks) ? 'fail' : ''}">${esc(s.remarks)}</span>` : '—';
+        return `
+          <tr>
+            <td>${esc(ordinal(s.semester))} Semester</td>
+            <td class="num">${s.totalObtained ?? '—'}</td>
+            <td class="num">${s.totalMaximum ?? '—'}</td>
+            <td class="num"><strong>${s.percentage.toFixed(2)}%</strong></td>
+            <td class="num">${s.sgpa ?? '—'}</td>
+            <td class="num">${s.cgpa ?? '—'}</td>
+            <td class="center">${rem}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const overallPct = data.overallPercentage !== null ? data.overallPercentage.toFixed(2) + '%' : 'N/A';
+      const heroLabel = isComplete
+        ? 'Overall Percentage (Till 6th Sem)'
+        : `Overall Percentage (${included.length}/6 Sems Included)`;
+      const statusBadge = isComplete
+        ? '<span class="badge">Complete (Sem I–VI)</span>'
+        : `<span class="badge warn">Partial (${esc(included.map(ordinal).join(', '))} only)</span>`;
+      const callout = !isComplete
+        ? `<div class="callout"><strong>Note:</strong> Only ${esc(included.map((n) => ordinal(n) + ' Sem').join(', '))} data is available for this student (total out of <strong>${esc(data.totalMaximum)}</strong> marks). Lateral entry and single-semester branches are compared on their available weighted percentage.</div>`
+        : '';
+      const cgpaLabel = data.cgpaSem ? `CGPA (Sem ${esc(data.cgpaSem)})` : 'CGPA (Reference)';
+
+      resultBox.innerHTML = `
+        <div class="pct-hero">
+          <div>
+            <div class="label">${esc(heroLabel)}</div>
+            <div class="value">${overallPct}</div>
+          </div>
+          <div class="stats">
+            <div class="stat-block">
+              <strong>${esc(data.totalObtained)} / ${esc(data.totalMaximum)}</strong>
+              Combined Marks
+            </div>
+            ${renderRankPill(data.branchRank, '% Rank')}
+            ${renderRankPill(data.cgpaRank, 'CGPA Rank')}
+            ${renderUnivRankPill(data.universityRank)}
+          </div>
+        </div>
+        ${callout}
+        <div class="info-grid">
+          ${data.studentName ? `<div><span>Student Name</span><strong>${esc(data.studentName)}</strong></div>` : ''}
+          <div><span>Registration No.</span><strong>${esc(data.registrationNumber)}</strong></div>
+          <div><span>Semesters Included</span>${statusBadge}</div>
+          ${data.branchRank ? `<div><span>Rank (Percentage)</span><strong>#${esc(data.branchRank.rank)} / ${esc(data.branchRank.totalInBranch)}${data.branchRank.tied ? ' (tied)' : ''}</strong></div>` : ''}
+          ${data.cgpaRank ? `<div><span>Rank (CGPA)</span><strong>#${esc(data.cgpaRank.rank)} / ${esc(data.cgpaRank.totalInBranch)}${data.cgpaRank.tied ? ' (tied)' : ''}</strong></div>` : ''}
+          ${renderUnivRankInfo(data.universityRank)}
+          ${data.branchRank ? `<div><span>Topper % (Branch)</span><strong>${data.branchRank.topPercentage.toFixed(2)}%</strong></div>` : ''}
+          ${data.cgpaRank ? `<div><span>Topper CGPA (Branch)</span><strong>${data.cgpaRank.topValue.toFixed(2)}</strong></div>` : ''}
+          ${data.cgpa !== null && data.cgpa !== undefined ? `<div><span>${cgpaLabel}</span><strong>${esc(data.cgpa)}</strong></div>` : ''}
+          ${data.courseName ? `<div><span>Branch / Course</span>${esc(data.courseName)}</div>` : ''}
+          ${data.collegeName ? `<div><span>College</span>${esc(data.collegeName)}</div>` : ''}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Semester</th>
+                <th class="num">Obtained</th>
+                <th class="num">Maximum</th>
+                <th class="num">Percentage</th>
+                <th class="num">SGPA</th>
+                <th class="num">CGPA</th>
+                <th class="center">Remarks</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr>
+                <td>TOTAL / OVERALL (${esc(included.length)} Sem${included.length === 1 ? '' : 's'})</td>
+                <td class="num">${esc(data.totalObtained)}</td>
+                <td class="num">${esc(data.totalMaximum)}</td>
+                <td class="num">${overallPct}</td>
+                <td class="num">—</td>
+                <td class="num">${data.cgpa ?? '—'}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+    }
+
+    async function fetchResult(regNo, sem, buttonEl, defaultText) {
+      errorBox.classList.add('hidden');
+      resultBox.classList.add('hidden');
+
+      if (!regNo) {
+        errorBox.textContent = 'Please enter a registration number.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      buttonEl.disabled = true;
+      buttonEl.textContent = 'Loading...';
+
+      try {
+        const res = await fetch(`/api/result?regNo=${encodeURIComponent(regNo)}&sem=${encodeURIComponent(sem)}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          errorBox.textContent = data.error || 'Result not found.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        if (data.mode === 'all') {
+          renderAll(data);
+        } else {
+          renderSingle(data.record);
+        }
+        resultBox.classList.remove('hidden');
+      } catch {
+        errorBox.textContent = 'Failed to connect to the backend server.';
+        errorBox.classList.remove('hidden');
+      } finally {
+        buttonEl.disabled = false;
+        buttonEl.textContent = defaultText;
+      }
+    }
+
+    function renderLeaderboard() {
+      if (!summaryData || !summaryData.ok) return;
+      const q = searchInput.value.trim().toLowerCase();
+      const fullOnly = fullOnlyToggle.checked;
+
+      const filtered = summaryData.students.filter((s) => {
+        if (fullOnly && !s.isCompleteTill6th) return false;
+        if (!q) return true;
+        return (
+          s.registrationNumber.toLowerCase().includes(q) ||
+          (s.studentName || '').toLowerCase().includes(q)
+        );
+      });
+
+      const branchLabel = summaryData.activeBranch || 'All Branches';
+      leaderboardMeta.textContent = `${branchLabel} | ${summaryData.totalStudents} student(s) (${summaryData.completeCount} complete 6/6 sems) | Click any row to view semester-wise breakdown.`;
+
+      if (filtered.length === 0) {
+        leaderboardBody.innerHTML = '<tr><td colspan="10" class="center">No matching students found.</td></tr>';
+        return;
+      }
+
+      leaderboardBody.innerHTML = filtered.map((s) => {
+        const semBadge = s.isCompleteTill6th
+          ? `<span class="badge">${s.semestersCount}/6</span>`
+          : `<span class="badge warn">${s.semestersCount}/6</span>`;
+        const univCell = s.universityRank && s.universityRank.cgpaRank
+          ? `#${esc(s.universityRank.cgpaRank)}`
+          : '—';
+        return `
+          <tr class="clickable-row" data-reg="${esc(s.registrationNumber)}">
+            <td class="center"><strong>${s.pctRank ? '#' + esc(s.pctRank) : '—'}</strong></td>
+            <td><code>${esc(s.registrationNumber)}</code></td>
+            <td>${esc(s.studentName || '—')}</td>
+            <td class="num">${esc(s.totalObtained)}</td>
+            <td class="num">${esc(s.totalMaximum)}</td>
+            <td class="num"><strong>${s.overallPercentage !== null ? s.overallPercentage.toFixed(2) + '%' : '—'}</strong></td>
+            <td class="num">${s.cgpa !== null && s.cgpa !== undefined ? esc(s.cgpa) : '—'}</td>
+            <td class="center">${s.cgpaRank ? '#' + esc(s.cgpaRank) : '—'}</td>
+            <td class="center">${univCell}</td>
+            <td class="center">${semBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadOverallSummary(branch) {
+      try {
+        const qs = branch ? `?branch=${encodeURIComponent(branch)}` : '';
+        const res = await fetch('/api/overall/summary' + qs);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          leaderboardMeta.textContent = 'Could not load overall summary.';
+          return;
+        }
+        summaryData = data;
+        summaryLoadedForBranch = data.activeBranch;
+
+        if (branchSelect.options.length !== data.branches.length) {
+          branchSelect.innerHTML = data.branches
+            .map((b) => `<option value="${esc(b)}">${esc(b)}</option>`)
+            .join('');
+        }
+        if (data.activeBranch) {
+          branchSelect.value = data.activeBranch;
+        }
+        renderLeaderboard();
+      } catch {
+        leaderboardMeta.textContent = 'Failed to connect to the backend server.';
+      }
+    }
+
+    function switchTab(mode) {
+      const isOverall = mode === 'overall';
+      tabSemester.classList.toggle('active', !isOverall);
+      tabOverall.classList.toggle('active', isOverall);
+      tabSemester.setAttribute('aria-selected', String(!isOverall));
+      tabOverall.setAttribute('aria-selected', String(isOverall));
+      semesterPanel.classList.toggle('hidden', isOverall);
+      overallPanel.classList.toggle('hidden', !isOverall);
+      leaderboardCard.classList.toggle('hidden', !isOverall);
+      errorBox.classList.add('hidden');
+      resultBox.classList.add('hidden');
+
+      if (isOverall && summaryLoadedForBranch === null) {
+        loadOverallSummary('');
+      }
+    }
+
+    tabSemester.addEventListener('click', () => switchTab('semester'));
+    tabOverall.addEventListener('click', () => switchTab('overall'));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetchResult(regNoInput.value.trim(), semSelect.value, submitBtn, 'Show Percentage');
+    });
+
+    overallForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetchResult(overallRegNoInput.value.trim(), 'all', overallSubmitBtn, 'Check Overall %');
+    });
+
+    branchSelect.addEventListener('change', () => {
+      loadOverallSummary(branchSelect.value);
+    });
+
+    searchInput.addEventListener('input', renderLeaderboard);
+    fullOnlyToggle.addEventListener('change', renderLeaderboard);
+
+    leaderboardBody.addEventListener('click', async (e) => {
+      const tr = e.target.closest('tr[data-reg]');
+      if (!tr) return;
+      const reg = tr.getAttribute('data-reg');
+      overallRegNoInput.value = reg;
+      await fetchResult(reg, 'all', overallSubmitBtn, 'Check Overall %');
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    loadMeta();
+  </script>
+</body>
+</html>

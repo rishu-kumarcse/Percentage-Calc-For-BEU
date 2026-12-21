@@ -1,0 +1,13 @@
+{
+  "name": "beu-percentage-viewer",
+  "version": "1.0.0",
+  "description": "Simple BEU marks percentage viewer powered by backend Excel/CSV sheets",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "xlsx": "^0.18.5"
+  }
+}
