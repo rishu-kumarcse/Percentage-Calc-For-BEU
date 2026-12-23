@@ -66,6 +66,12 @@ function parseSemesterNumber(raw, fallbackFileName = '') {
 
 function inferMaxMarks(isPractical, ese, ia, total, grade, subjectName = '') {
   if (/nptel/i.test(subjectName)) return 100;
+  if (/\bseminar\b/i.test(subjectName)
+    && (total === null || total <= 50)
+    && (ese === null || ese <= 35)
+    && (ia === null || ia <= 20)) {
+    return 50;
+  }
   if (total === null) return isPractical ? 50 : 100;
   if (!isPractical) {
     return total > 100 ? Math.ceil(total / 50) * 50 : 100;
