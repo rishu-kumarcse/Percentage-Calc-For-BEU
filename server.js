@@ -40,7 +40,7 @@ function matchesGrade(score, max, rawGrade) {
 
 function parseNum(val) {
   if (val === undefined || val === null) return null;
-  const clean = String(val).replace(/[\\*]/g, '').trim();
+  const clean = String(val).replace(/[\\*^]/g, '').trim();
   if (!clean || ['AB', 'NA', 'N/A', 'NE', 'CA', 'UMC', '-'].includes(clean.toUpperCase())) {
     return null;
   }
@@ -404,6 +404,7 @@ function parseBeuWorkbook(wb, fileName) {
         remarks: String(raw['Remarks'] || '').trim(),
         sgpa: parseNum(raw['SGPA']),
         cgpa: parseNum(raw['CGPA']),
+        capturedAt: String(raw['Captured At'] || '').trim(),
         subjects: [],
         totalObtained: 0,
         totalMaximum: 0,
@@ -634,6 +635,26 @@ function loadAllSpreadsheets() {
 
   const map = new Map(); // key: `${regNo}::${semester}`
 
+  function mergeRecord(parsed) {
+    const key = `${parsed.registrationNumber}::${parsed.semester}`;
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, parsed);
+      return;
+    }
+    const exTs = existing.capturedAt ? Date.parse(existing.capturedAt) : NaN;
+    const nwTs = parsed.capturedAt ? Date.parse(parsed.capturedAt) : NaN;
+    if (Number.isFinite(exTs) && Number.isFinite(nwTs)) {
+      if (nwTs >= exTs) map.set(key, parsed);
+    } else if (Number.isFinite(nwTs) && !Number.isFinite(exTs)) {
+      map.set(key, parsed);
+    } else if (!Number.isFinite(nwTs) && Number.isFinite(exTs)) {
+      // keep existing newer timestamped record
+    } else {
+      map.set(key, parsed);
+    }
+  }
+
   for (const fileName of fileNames) {
     const filePath = path.join(DATA_DIR, fileName);
 
@@ -648,7 +669,7 @@ function loadAllSpreadsheets() {
             ? parseBeuTablesRow(obj, fileName)
             : parseGenericRow(obj, fileName);
           if (!parsed) continue;
-          map.set(`${parsed.registrationNumber}::${parsed.semester}`, parsed);
+          mergeRecord(parsed);
         }
       }
     } else {
@@ -656,7 +677,7 @@ function loadAllSpreadsheets() {
       const beuRecords = parseBeuWorkbook(wb, fileName);
       if (beuRecords !== null) {
         for (const parsed of beuRecords) {
-          map.set(`${parsed.registrationNumber}::${parsed.semester}`, parsed);
+          mergeRecord(parsed);
         }
       } else {
         for (const sheetName of wb.SheetNames) {
@@ -669,7 +690,7 @@ function loadAllSpreadsheets() {
             }
             const parsed = parseGenericRow(normalized, fileName);
             if (!parsed) continue;
-            map.set(`${parsed.registrationNumber}::${parsed.semester}`, parsed);
+            mergeRecord(parsed);
           }
         }
       }
@@ -723,7 +744,7 @@ app.get('/api/meta', (_req, res) => {
 
 function sanitizeRecord(rec) {
   if (!rec) return rec;
-  const { sourceFile: _omit, ...rest } = rec;
+  const { sourceFile: _omit, capturedAt: _omitTs, ...rest } = rec;
   return rest;
 }
 
